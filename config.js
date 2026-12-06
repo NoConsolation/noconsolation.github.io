@@ -302,7 +302,7 @@ window.NC_CONFIG = {
 
   /* ---------- Live auction draft ---------- */
   draft: {
-    live: false,               // true shows "Draft" in the nav for everyone
+    live: true,               // true shows "Draft" in the nav for everyone
 
     /* "mega"    → one draft: every coach bids on every player, any league.
        "leagues" → the old way: one draft per league (each league's draftPool). */

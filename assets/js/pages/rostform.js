@@ -5,6 +5,8 @@
   const cfg = C.forms.roster;
   const s = season();
   const form = $("#roster-form");
+  const customizationEnabled = cfg.rosterweek1customization === true;
+  if (!customizationEnabled) {$("#teamName").closest(".field").remove();$("#teamColor1").closest(".form-grid").remove();}
 
   if (!cfg.enabled) { form.outerHTML = '<p class="note note--warn">Roster submissions are closed right now.</p>'; return; }
 
@@ -14,6 +16,7 @@
   const preview = $("#roster-preview");
   const errors = $("#form-errors");
   const submit = $("#submit");
+  
   let rosters = {};
 
   /* maps */
@@ -56,6 +59,7 @@
     renderPreview();
     validate();
   }
+
 
   function renderPreview() {
     const team = teamSel.value, box = rosters[team];
@@ -108,9 +112,16 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    const data = { team: teamSel.value };
-    POS.forEach((id) => { data[id] = $("#" + id).value; });
-    for (let i = 1; i <= 8; i++) data["map" + i] = $("#map" + i).value;
+      const data = { team: teamSel.value };
+
+      if (customizationEnabled) {
+        data.teamName = $("#teamName").value.trim();
+        data.teamColor1 = $("#teamColor1").value;
+        data.teamColor2 = $("#teamColor2").value;
+      } 
+
+      POS.forEach((id) => { data[id] = $("#" + id).value; });
+      for (let i = 1; i <= 8; i++) data["map" + i] = $("#map" + i).value;
     submit.disabled = true; submit.querySelector("span").textContent = "Submitting…";
     try {
       await postScript(cfg.endpoint, data);

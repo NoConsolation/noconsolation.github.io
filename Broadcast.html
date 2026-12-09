@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft broadcast · No Consolation</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/broadcast.css">
+  <script src="config.js" defer></script>
+  <script src="assets/js/core.js" defer></script>
+  <script type="module" src="assets/js/draft/broadcast.js"></script>
+</head>
+<body data-page="broadcast">
+  <!-- Watch-only view for streaming. A fixed 1920×1080 stage that scales to
+       fit any window or OBS browser source. No buttons, nothing to click. -->
+  <div class="bc-stage" id="stage">
+    <header class="bc-top">
+      <div class="bc-brand">
+        <img src="images/nc-logo.webp" alt="" width="56" height="56">
+        <div><p class="bc-kicker">No Consolation</p><h1 id="pool-name">Draft</h1></div>
+      </div>
+
+      <section class="bc-up" id="up">
+        <p class="bc-label">On the block</p>
+        <div id="up-body" class="bc-up__body"><p class="bc-idle">Waiting for the next player…</p></div>
+      </section>
+
+      <section class="bc-clock-wrap">
+        <p class="bc-label" id="clock-label">Bid clock</p>
+        <div class="bc-clock" id="clock">–</div>
+      </section>
+
+      <section class="bc-bids">
+        <p class="bc-label">Live bids</p>
+        <div id="bids" class="bc-bids__list"></div>
+      </section>
+    </header>
+
+    <main class="bc-teams" id="teams"></main>
+
+    <footer class="bc-foot">
+      <p class="bc-label">Last sold</p>
+      <div id="sold" class="bc-sold"></div>
+      <div id="left" class="bc-left"></div>
+    </footer>
+  </div>
+</body>
+</html>

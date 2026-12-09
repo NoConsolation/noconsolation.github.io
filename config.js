@@ -337,6 +337,7 @@ window.NC_CONFIG = {
   admins: [
      "purcell.colin8@gmail.com",
      "thereisnoconsolation@gmail.com",
+     "edwardmercer2001@gmail.com"
     // "commish@gmail.com",
   ],
 

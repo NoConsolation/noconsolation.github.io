@@ -32,6 +32,28 @@
           <fieldset>
             <legend>Team</legend>
             <label class="field"><span>Your team</span><select id="team" name="team" required><option value="">Loading teams…</option></select></label>
+                <label class="field">
+                    <span>Custom team name</span>
+                    <input
+                      type="text"
+                      id="teamName"
+                      name="teamName"
+                      maxlength="30"
+                      placeholder="Enter team name"
+                    >
+                  </label>
+
+                  <div class="form-grid">
+                    <label class="field">
+                      <span>Primary color</span>
+                      <input type="color" id="teamColor1" name="teamColor1" value="#B44CFF">
+                    </label>
+
+                    <label class="field">
+                      <span>Secondary color</span>
+                      <input type="color" id="teamColor2" name="teamColor2" value="#2FA8FF">
+                    </label>
+                  </div>
           </fieldset>
           <fieldset>
             <legend>Lineup</legend>

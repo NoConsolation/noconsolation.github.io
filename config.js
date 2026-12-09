@@ -269,6 +269,7 @@ window.NC_CONFIG = {
       maps: ["Vanilla", "Thunder Island", "Crystal Canyon", "Lava Pit", "Wastelands", "Dump", "Stormship", "Sand Tomb"],
       fitnessCost: 3,      // fitness a player loses when selected
       freshFitness: 7,     // fitness shown for players who sit out
+      rosterweek1customization: true,
     },
     waiver: {
       enabled: true,
@@ -325,7 +326,7 @@ window.NC_CONFIG = {
     countdownSeconds: 40,
     restrictedWindowSeconds: 20,
     restrictedMarkup: 0.10,    // restricted players need a bid ≥ price × 1.1
-    saveEndpoint: "https://script.google.com/macros/s/AKfycbzvmd89eiZCAeMFvLf_MkChORjZLF6ZDf-WXNE0J4TjdXhkKjgL3ZXAMIYhd1KvuLDUCQ/exec",
+    saveEndpoint: "https://script.google.com/macros/s/AKfycbwRFAwyhrXDw0xNl2_qepp6zgSquRiFFyfLprguc6fOC2wEm0J-LrVaoFBWmfLrDMUiOQ/exec",
     characters: ["BJ","Bowser","Daisy","Diddy","DK","Luigi","Mario","Peach","Petey","Wario","Waluigi","Yoshi",
                  "Birdo","Dry Bones","Boo","Koopa","Hammer Bro","Monty","Shy Guy","Toad"],
   },

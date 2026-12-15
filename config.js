@@ -339,7 +339,7 @@ window.NC_CONFIG = {
      "thereisnoconsolation@gmail.com",
      "edwardmercer2001@gmail.com",
      "hschattgen@gmail.com,
-     "atrapkins@gmail.com"
+     "atrapkins@gmail.com",
     // "commish@gmail.com",
   ],
 

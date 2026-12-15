@@ -67,26 +67,26 @@ window.NC_CONFIG = {
     // Season 7. The league sheet lists coaches, so `name` is the coach for now —
     // swap in team names once they're set (the sheet's team column must match).
     // Elite Strikers League
-    { name: "Tanya",      coach: "Tanya",      league: "esl" },
-    { name: "Eric A",     coach: "Eric A",     league: "esl", draftName: "EricA" },
-    { name: "Garrett",    coach: "Garrett",    league: "esl" },
-    { name: "Brandon",    coach: "Brandon",    league: "esl" },
-    { name: "Austin",     coach: "Austin",     league: "esl" },
+    { name: "Monkey Wrench",      coach: "Tanya",      league: "esl" },
+    { name: "Copa Capybaras",     coach: "Eric A",     league: "esl", draftName: "EricA" },
+    { name: "Dead Man's Hand",    coach: "Garrett",    league: "esl" },
+    { name: "Hammer Bonka Toad",    coach: "Brandon",    league: "esl" },
+    { name: "Permatreat Pest Control",     coach: "Austin",     league: "esl" },
     { name: "Brad",       coach: "Brad",       league: "esl" },
     // Galactic Strikers Conference
-    { name: "Colin",      coach: "Colin",      league: "gsc" },
-    { name: "Danny",      coach: "Danny",      league: "gsc" },
-    { name: "Jaco",       coach: "Jaco",       league: "gsc" },
-    { name: "Jake & Ben", coach: "Jake & Ben", league: "gsc", draftName: "JakeBen" },
-    { name: "Eric P",     coach: "Eric P",     league: "gsc", draftName: "EricP" },
-    { name: "Freddy",     coach: "Freddy",     league: "gsc" },
+    { name: "Mutants & Misfits",      coach: "Colin",      league: "gsc" },
+    { name: "Spread Triple Option",      coach: "Danny",      league: "gsc" },
+    { name: "Come on Mr Monty",       coach: "Jaco",       league: "gsc" },
+    { name: "Donkey Kong's Big Ring", coach: "Jake & Ben", league: "gsc", draftName: "JakeBen" },
+    { name: "New York Red Boos",     coach: "Eric P",     league: "gsc", draftName: "EricP" },
+    { name: "Fredchester United",     coach: "Freddy",     league: "gsc" },
     // Biker Strikers
-    { name: "Reid",       coach: "Reid",       league: "bs" },
-    { name: "Hamilton",   coach: "Hamilton",   league: "bs" },
-    { name: "Charlie",    coach: "Charlie",    league: "bs" },
-    { name: "Dave C",     coach: "Dave C",     league: "bs", draftName: "DaveC" },
-    { name: "Dave A",     coach: "Dave A",     league: "bs", draftName: "DaveA" },
-    { name: "Teddy",      coach: "Teddy",      league: "bs" },
+    { name: "Reid Hot Chili Strikers",       coach: "Reid",       league: "bs" },
+    { name: "L7 Walaweenies",   coach: "Hamilton",   league: "bs" },
+    { name: "Princess Chuggy FC",    coach: "Charlie",    league: "bs" },
+    { name: "Warrior Women",     coach: "Dave C",     league: "bs", draftName: "DaveC" },
+    { name: "Blue Ballers",     coach: "Dave A",     league: "bs", draftName: "DaveA" },
+    { name: "Peach's BJ",      coach: "Teddy",      league: "bs" },
   ],
 
   /* ---------- Seasons ----------
@@ -269,7 +269,7 @@ window.NC_CONFIG = {
       maps: ["Vanilla", "Thunder Island", "Crystal Canyon", "Lava Pit", "Wastelands", "Dump", "Stormship", "Sand Tomb"],
       fitnessCost: 3,      // fitness a player loses when selected
       freshFitness: 7,     // fitness shown for players who sit out
-      rosterweek1customization: true,
+      rosterweek1customization: false,
     },
     waiver: {
       enabled: true,
@@ -335,7 +335,9 @@ window.NC_CONFIG = {
   admins: [
      "purcell.colin8@gmail.com",
      "thereisnoconsolation@gmail.com",
-     "edwardmercer2001@gmail.com"
+     "edwardmercer2001@gmail.com",
+     "hschattgen@gmail.com",
+     "atrapkins@gmail.com",
     // "commish@gmail.com",
   ],
 

@@ -108,14 +108,14 @@ body.league .cmd{display:none!important}
  </div>
  <p id="dnote" class="mute" style="margin-bottom:0"></p>
 </section>
-<section class="panel" style="margin-bottom:20px" aria-labelledby="h-w">
- <h2 id="h-w">Who played where</h2><div class="scroll"><table><thead><tr><th>Team</th><th>Result</th><th>Striker</th><th>Top mid</th><th>Bottom mid</th><th>Defense</th></tr></thead><tbody id="pw"></tbody></table></div>
-</section>
-<section class="panel p2" style="margin-bottom:20px" aria-labelledby="h-p"><h2 id="h-p">Price changes</h2><p class="mute" style="margin:0 0 6px">A character\u2019s price moves 3 coins for each time they are added to or removed from a roster, starting the following week. Managers who already own a character keep their purchase price until they transfer the character out.</p><div class="scroll"><table><thead><tr><th>Character</th><th class="n">Base</th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody id="pc"></tbody></table></div></section>
-<section class="panel p3" id="standings" aria-labelledby="h-t">
+<section class="panel p3" id="standings" style="margin-bottom:20px" aria-labelledby="h-t">
  <h2 id="h-t">Standings</h2>
  <div class="scroll"><table><thead id="sh"></thead><tbody id="stand"></tbody></table></div>
 </section>
+<section class="panel" style="margin-bottom:20px" aria-labelledby="h-w">
+ <h2 id="h-w">Who played where</h2><div class="scroll"><table><thead><tr><th>Team</th><th>Result</th><th>Striker</th><th>Top mid</th><th>Bottom mid</th><th>Defense</th></tr></thead><tbody id="pw"></tbody></table></div>
+</section>
+<section class="panel p2" style="margin-bottom:20px" aria-labelledby="h-p"><h2 id="h-p">Price changes</h2><p class="mute" style="margin:0 0 6px">A character’s price moves 3 coins for each time they are added to or removed from a roster, and drops 1 coin for each week they are on no one’s roster, all starting the following week. Managers who already own a character keep their purchase price until they transfer the character out. The 30 biggest changes are shown.</p><div class="scroll"><table><thead><tr><th>Character</th><th class="n">Base</th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody id="pc"></tbody></table></div></section>
 <section class="panel p2 cmd" style="margin-top:20px" aria-labelledby="h-sh">
  <h2 id="h-sh">Share and backup</h2>
  <div class="cols">
@@ -151,7 +151,9 @@ function save(){try{if(LEAGUE){var c=S.coaches[S.sel],lu={};Object.keys(c.lineup
 function moves(k){var net={};S.coaches.forEach(function(c){var A=lineupFor(c,k-1),B=lineupFor(c,k),ha={},hb={};
   Object.keys(A).forEach(function(s){ha[A[s]]=1});Object.keys(B).forEach(function(s){hb[B[s]]=1});
   Object.keys(hb).forEach(function(x){if(!ha[x])net[x]=(net[x]||0)+1});Object.keys(ha).forEach(function(x){if(!hb[x])net[x]=(net[x]||0)-1})});return net}
-function priceTable(w){var P=Object.assign({},PR);for(var k=1;k<w;k++){var m=moves(k);Object.keys(m).forEach(function(x){P[x]=Math.min(99,Math.max(1,P[x]+3*m[x]))})}return P}
+var DECAY=1;
+function owned(k){var u={};S.coaches.forEach(function(c){var L=lineupFor(c,k);Object.keys(L).forEach(function(s){u[L[s]]=1})});return u}
+function priceTable(w){var P=Object.assign({},PR);for(var k=1;k<w;k++){var m=moves(k),u=owned(k),any=Object.keys(u).length>0;Object.keys(P).forEach(function(x){var d=3*(m[x]||0)-(any&&!u[x]?DECAY:0);if(d)P[x]=Math.min(99,Math.max(1,P[x]+d))})}return P}
 function cashAt(c,w){var cash=CAP;for(var k=1;k<=w;k++){var P=priceTable(k),A=lineupFor(c,k-1),B=lineupFor(c,k),ha={},hb={};
   Object.keys(A).forEach(function(s){ha[A[s]]=1});Object.keys(B).forEach(function(s){hb[B[s]]=1});
   Object.keys(hb).forEach(function(x){if(!ha[x])cash-=P[x]});Object.keys(ha).forEach(function(x){if(!hb[x])cash+=P[x]})}return cash}
@@ -319,7 +321,7 @@ function render(){
  var rs=S.coaches.map(function(x,i){var tot=0,cells=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(w){var r=weekScore(x,w);if(!r.any)return '<td class="n mute">-</td>';tot+=r.t;return '<td class="n">'+r.t+'</td>'});
   var sx=statusFor(x,S.wk);return{i:i,n:x.name,st:sx,cells:cells,tot:tot}}).sort(function(a,b){return b.tot-a.tot});
  document.getElementById('stand').innerHTML=rs.map(function(r){return '<tr'+(r.i===S.sel?' class="me"':'')+'><td>'+esc(r.n)+'</td><td class="'+(r.st==='Valid'?'ok':'bad')+'">'+r.st+'</td>'+r.cells.join('')+'<td class="n"><b>'+r.tot+'</b></td></tr>'}).join('');
- var pcs=Object.keys(PT).filter(function(x){return PT[x]!==PR[x]}).sort(function(a,b){return (PT[b]-PR[b])-(PT[a]-PR[a])});
+ var pcs=Object.keys(PT).filter(function(x){return PT[x]!==PR[x]}).sort(function(a,b){return Math.abs(PT[b]-PR[b])-Math.abs(PT[a]-PR[a])}).slice(0,30);
  document.getElementById('pc').innerHTML=pcs.map(function(x){var d=PT[x]-PR[x];return '<tr><td>'+esc(dn(x))+tl(x)+'</td><td class="n">'+PR[x]+'</td><td class="n">'+PT[x]+'</td><td class="n">'+(d>0?'+':'')+d+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mute">No price changes yet. Prices change after week 1 lineups are set.</td></tr>';
  document.getElementById('code').value=codeText(c);
  if(LEAGUE){var fu=formUrl(c,true),fr=document.getElementById('sub-form');if(fr.getAttribute('data-u')!==fu){fr.setAttribute('data-u',fu);fr.src=fu}document.getElementById('sub-link').href=formUrl(c,false)}var lf=document.getElementById('lf');if(!LEAGUE&&document.activeElement!==lf)lf.value=leagueFile();

@@ -269,7 +269,7 @@ window.NC_CONFIG = {
       maps: ["Vanilla", "Thunder Island", "Crystal Canyon", "Lava Pit", "Wastelands", "Dump", "Stormship", "Sand Tomb"],
       fitnessCost: 3,      // fitness a player loses when selected
       freshFitness: 7,     // fitness shown for players who sit out
-      rosterweek1customization: true,
+      rosterweek1customization: false,
     },
     waiver: {
       enabled: true,

@@ -1,4 +1,5 @@
-/* Waivers: shows order + free agents per league, submits a claim.
+/* Waivers: one communal waiver order + free-agent pool shared by every
+   league (mega draft), and a claim form.
    Sends team, option1, option2, droppedPlayer (form-encoded, as before). */
 (function () {
   const { C, esc, $, season, csvUrl, fetchSheet, parseRosterGrid, teamByName, teamByCoach, myTeam, postScript, toast, message } = window.NC;
@@ -9,31 +10,28 @@
 
   if (!cfg.enabled) { form.outerHTML = '<p class="note note--warn">Waivers are closed right now.</p>'; }
 
-  const col = (rows, c, r0, r1) => {           // 1-based inclusive rows, like the sheet
+  // Column c from 1-based sheet row r0 down to the first blank cell.
+  const col = (rows, c, r0) => {
     const out = [];
-    for (let r = r0 - 1; r < r1; r++) { const v = (rows[r]?.[c] || "").trim(); if (v) out.push(v); }
+    for (let r = r0 - 1; r < rows.length; r++) { const v = (rows[r]?.[c] || "").trim(); if (!v) break; out.push(v); }
     return out;
   };
 
-  let freeAgents = {}, rosters = {};
+  let freeAgents = [], rosters = {};
 
   Promise.all([fetchSheet(csvUrl(s.sheet, s.gids.waivers)), fetchSheet(csvUrl(s.sheet, s.gids.rosters))])
     .then(([w, r]) => {
-      boards.innerHTML = C.leagues.map((l) => {
-        const b = cfg.byLeague[l.id];
-        if (!b) return "";
-        const order = col(w, cfg.orderCol, ...b.orderRows);
-        const fa = col(w, cfg.claimCol, ...b.claimRows);
-        freeAgents[l.id] = fa;
-        return `<section class="panel" style="--league:${l.color}">
-          <h3 class="panel__title">${esc(l.name)}</h3>
-          <div class="grid grid--2" style="gap:1rem">
-            <div><h4 class="muted" style="margin:.25rem 0">Waiver order</h4>
-              <ol class="order">${order.map((t) => `<li${myTeam.is(t) ? ' class="is-mine"' : ""}>${esc(t)}</li>`).join("") || "<li class='muted'>Not set</li>"}</ol></div>
-            <div><h4 class="muted" style="margin:.25rem 0">Free agents</h4>
-              <ul class="order order--plain">${fa.map((p) => `<li>${esc(p)}</li>`).join("") || "<li class='muted'>None available</li>"}</ul></div>
-          </div></section>`;
-      }).join("");
+      const order = col(w, cfg.orderCol, cfg.firstRow);
+      freeAgents = col(w, cfg.claimCol, cfg.firstRow);
+      boards.innerHTML = `<section class="panel" style="--league:var(--volt)">
+          <h3 class="panel__title">Waiver order · all leagues</h3>
+          <ol class="order">${order.map((t) => `<li${myTeam.is(t) ? ' class="is-mine"' : ""}>${esc(t)}</li>`).join("") || "<li class='muted'>Not set</li>"}</ol>
+        </section>
+        <section class="panel" style="--league:var(--volt)">
+          <h3 class="panel__title">Free agents</h3>
+          <p class="muted" style="margin:0 0 .5rem">One shared pool: any team in any league can claim these.</p>
+          <ul class="order order--plain">${freeAgents.map((p) => `<li>${esc(p)}</li>`).join("") || "<li class='muted'>None available</li>"}</ul>
+        </section>`;
 
       parseRosterGrid(r, s.rosterGrid).flat().forEach((b) => {
         const t = teamByName(b.header) || teamByCoach(b.header);
@@ -42,16 +40,16 @@
 
       if (!cfg.enabled) return;
       const keep = myTeam.get();
-      $("#team").innerHTML = '<option value="">Choose your team</option>' + C.leagues.map((l) =>
-        `<optgroup label="${esc(l.name)}">${C.teams.filter((t) => t.league === l.id).map((t) => `<option>${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
-      if (keep) { $("#team").value = keep; onTeam(); }
+      // Team names come from the Rosters tab, so they always match the sheet.
+      const teams = Object.keys(rosters).filter(Boolean).sort((a, b) => a.localeCompare(b));
+      $("#team").innerHTML = '<option value="">Choose your team</option>' + teams.map((t) => `<option>${esc(t)}</option>`).join("");
+      if (keep && teams.includes(keep)) { $("#team").value = keep; onTeam(); }
     })
-    .catch(() => message(boards, "Waiver info didn't load. Refresh to try again.", "error"));
+    .catch((err) => { console.error(err); message(boards, "Waiver info didn't load. Refresh to try again.", "error"); });
 
   function onTeam() {
     const team = $("#team").value;
-    const t = teamByName(team);
-    const fa = t ? freeAgents[t.league] || [] : [];
+    const fa = team ? freeAgents : [];
     ["option1", "option2"].forEach((id, i) => {
       $("#" + id).innerHTML = `<option value="">${i ? "No second choice" : "Choose a player"}</option>` + fa.map((p) => `<option>${esc(p)}</option>`).join("");
     });

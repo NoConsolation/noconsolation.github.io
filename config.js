@@ -276,12 +276,10 @@ window.NC_CONFIG = {
       endpoint: "https://script.google.com/macros/s/AKfycbwmeu8aPdMrIrFEhBbXubYfhn6-WZkFvEwa5oOenPCCGNwJeQohHF97IKjxjkCzXllESw/exec",
       claimCol: 26,        // 0-based column index of free agents (value the old page used)
       orderCol: 38,        // 0-based column index of waiver order
-      // 1-based sheet rows, same as Google Sheets
-      byLeague: {
-        esl: { orderRows: [2, 7],   claimRows: [2, 3] },
-        gsc: { orderRows: [9, 14],  claimRows: [5, 6] },
-        bs:  { orderRows: [16, 21], claimRows: [8, 9] },
-      },
+      // Mega draft: ONE communal waiver list shared by every league.
+      // Both columns are read from this sheet row (1-based) down to the
+      // first blank cell, so the lists can grow or shrink freely.
+      firstRow: 2,
       droppableCount: 5,   // last N players on a roster can be dropped
     },
     keepers: {

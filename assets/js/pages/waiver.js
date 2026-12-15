@@ -1,14 +1,23 @@
 /* Waivers: one communal waiver order + free-agent pool shared by every
    league (mega draft), and a claim form.
-   Sends team, option1, option2, droppedPlayer (form-encoded, as before). */
+   Sends team, option1 … optionN (N = forms.waiver.claimChoices; blanks
+   are sent empty) and droppedPlayer, form-encoded. */
 (function () {
   const { C, esc, $, season, csvUrl, fetchSheet, parseRosterGrid, teamByName, teamByCoach, myTeam, postScript, toast, message } = window.NC;
   const cfg = C.forms.waiver;
   const s = season();
   const form = $("#waiver-form");
   const boards = $("#boards");
+  const N = Math.max(1, cfg.claimChoices || 2);
+  const optIds = Array.from({ length: N }, (_, i) => "option" + (i + 1));
+  const ordinal = (n) => ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"][n - 1] || n + "th";
 
   if (!cfg.enabled) { form.outerHTML = '<p class="note note--warn">Waivers are closed right now.</p>'; }
+  else {
+    // Build the claim dropdowns (one per choice) ahead of "Player to drop".
+    $("#claim-fields").outerHTML = optIds.map((id, i) =>
+      `<label class="field"><span>${ordinal(i + 1)} choice${i ? " (optional)" : ""}</span><select id="${id}" name="${id}"${i ? "" : " required"}><option value="">Choose your team first</option></select></label>`).join("");
+  }
 
   // Column c from 1-based sheet row r0 down to the first blank cell.
   const col = (rows, c, r0) => {
@@ -19,10 +28,10 @@
 
   let freeAgents = [], rosters = {};
 
-  Promise.all([fetchSheet(csvUrl(s.sheet, s.gids.waivers)), fetchSheet(csvUrl(s.sheet, s.gids.rosters))])
-    .then(([w, r]) => {
-      const order = col(w, cfg.orderCol, cfg.firstRow);
-      freeAgents = col(w, cfg.claimCol, cfg.firstRow);
+  fetchSheet(csvUrl(s.sheet, s.gids[cfg.tab || "rosters"]))
+    .then((r) => {
+      const order = col(r, cfg.orderCol, cfg.firstRow);
+      freeAgents = col(r, cfg.claimCol, cfg.firstRow);
       boards.innerHTML = `<section class="panel" style="--league:var(--volt)">
           <h3 class="panel__title">Waiver order · all leagues</h3>
           <ol class="order">${order.map((t) => `<li${myTeam.is(t) ? ' class="is-mine"' : ""}>${esc(t)}</li>`).join("") || "<li class='muted'>Not set</li>"}</ol>
@@ -50,20 +59,23 @@
   function onTeam() {
     const team = $("#team").value;
     const fa = team ? freeAgents : [];
-    ["option1", "option2"].forEach((id, i) => {
-      $("#" + id).innerHTML = `<option value="">${i ? "No second choice" : "Choose a player"}</option>` + fa.map((p) => `<option>${esc(p)}</option>`).join("");
+    optIds.forEach((id, i) => {
+      $("#" + id).innerHTML = `<option value="">${i ? "No " + ordinal(i + 1).toLowerCase() + " choice" : "Choose a player"}</option>` + fa.map((p) => `<option>${esc(p)}</option>`).join("");
     });
     const players = [...new Set((rosters[team]?.players || []).map((p) => p.name))].slice(-cfg.droppableCount);
     $("#droppedPlayer").innerHTML = '<option value="">Choose a player to drop</option>' + players.map((p) => `<option>${esc(p)}</option>`).join("");
     validate();
   }
 
+  // Filled-in choices in priority order (blank ones in between are skipped).
+  const claims = () => optIds.map((id) => $("#" + id).value).filter(Boolean);
+
   function validate() {
-    const team = $("#team").value, o1 = $("#option1").value, o2 = $("#option2").value, d = $("#droppedPlayer").value;
+    const team = $("#team").value, picks = claims(), d = $("#droppedPlayer").value;
     const msgs = [];
     if (!team) msgs.push("Choose your team");
-    if (!o1) msgs.push("Choose your first claim");
-    if (o1 && o1 === o2) msgs.push("Your two claims must be different players");
+    if (!picks.length) msgs.push("Choose your first claim");
+    if (new Set(picks).size !== picks.length) msgs.push("Each choice must be a different player");
     if (!d) msgs.push("Choose who you'd drop");
     $("#form-errors").innerHTML = msgs.map((m) => `<li>${esc(m)}</li>`).join("");
     $("#submit").disabled = msgs.length > 0;
@@ -72,18 +84,21 @@
 
   if (!cfg.enabled) return;
   $("#team").addEventListener("change", () => { if ($("#team").value) myTeam.set($("#team").value); onTeam(); });
-  ["option1", "option2", "droppedPlayer"].forEach((id) => $("#" + id).addEventListener("change", validate));
+  [...optIds, "droppedPlayer"].forEach((id) => $("#" + id).addEventListener("change", validate));
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    const data = { team: $("#team").value, option1: $("#option1").value, option2: $("#option2").value, droppedPlayer: $("#droppedPlayer").value };
+    const picks = claims();
+    const data = { team: $("#team").value };
+    optIds.forEach((id, i) => { data[id] = picks[i] || ""; });
+    data.droppedPlayer = $("#droppedPlayer").value;
     const btn = $("#submit"); btn.disabled = true; btn.querySelector("span").textContent = "Submitting…";
     try {
       await postScript(cfg.endpoint, data, true);
       toast("Waiver claim submitted");
       $("#done").hidden = false;
-      $("#done").innerHTML = `<p class="note note--ok">Claim submitted for <strong>${esc(data.team)}</strong>: ${esc(data.option1)}${data.option2 ? " then " + esc(data.option2) : ""}, dropping ${esc(data.droppedPlayer)}.</p>`;
+      $("#done").innerHTML = `<p class="note note--ok">Claim submitted for <strong>${esc(data.team)}</strong>: ${picks.map(esc).join(", then ")}, dropping ${esc(data.droppedPlayer)}.</p>`;
     } catch (err) {
       console.error(err);
       toast("Claim didn't submit. Check your connection and try again.", "error");

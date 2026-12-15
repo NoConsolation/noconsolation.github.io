@@ -25,7 +25,7 @@
     <div class="wrap">
       <div class="page-head">
         <h1>Waiver claim</h1>
-        <p class="lede">Pick up to two free agents in order of preference and the player you'd drop. Free agents are one shared pool across every league, and claims are processed in a single combined waiver order.</p>
+        <p class="lede">Rank up to four free agents in order of preference and the player you'd drop. Free agents are one shared pool across every league, and claims are processed in a single combined waiver order.</p>
       </div>
       <div id="boards" class="grid grid--2"><div class="skeleton"></div></div>
       <section class="section">
@@ -33,8 +33,7 @@
           <h2 class="panel__title" style="--league:var(--volt)">Submit a claim</h2>
           <div class="form-grid">
             <label class="field"><span>Your team</span><select id="team" name="team" required><option value="">Loading…</option></select></label>
-            <label class="field"><span>First choice</span><select id="option1" name="option1" required><option value="">Choose your team first</option></select></label>
-            <label class="field"><span>Second choice (optional)</span><select id="option2" name="option2"><option value="">No second choice</option></select></label>
+            <div id="claim-fields" hidden></div>
             <label class="field"><span>Player to drop</span><select id="droppedPlayer" name="droppedPlayer" required><option value="">Choose your team first</option></select></label>
           </div>
           <ul id="form-errors" class="form-errors" aria-live="polite" style="margin-top:1rem"></ul>

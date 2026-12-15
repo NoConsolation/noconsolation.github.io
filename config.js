@@ -274,12 +274,15 @@ window.NC_CONFIG = {
     waiver: {
       enabled: true,
       endpoint: "https://script.google.com/macros/s/AKfycbwmeu8aPdMrIrFEhBbXubYfhn6-WZkFvEwa5oOenPCCGNwJeQohHF97IKjxjkCzXllESw/exec",
-      claimCol: 26,        // 0-based column index of free agents (value the old page used)
-      orderCol: 38,        // 0-based column index of waiver order
       // Mega draft: ONE communal waiver list shared by every league.
-      // Both columns are read from this sheet row (1-based) down to the
-      // first blank cell, so the lists can grow or shrink freely.
-      firstRow: 2,
+      // Both lists are read from the Rosters tab, from `firstRow` (1-based,
+      // same as Sheets) down to the first blank cell, so they can grow or
+      // shrink freely.
+      tab: "rosters",      // which `gids` tab to read
+      claimCol: 14,        // 0-based column of free agents (column O)
+      orderCol: 16,        // 0-based column of waiver order (column Q)
+      firstRow: 3,
+      claimChoices: 4,     // how many ranked claims a team can submit (sent as option1…optionN)
       droppableCount: 5,   // last N players on a roster can be dropped
     },
     keepers: {

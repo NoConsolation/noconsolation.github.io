@@ -112,10 +112,11 @@ body.league .cmd{display:none!important}
  <h2 id="h-t">Standings</h2>
  <div class="scroll"><table><thead id="sh"></thead><tbody id="stand"></tbody></table></div>
 </section>
-<section class="panel" style="margin-bottom:20px" aria-labelledby="h-w">
+<section class="panel p3" style="margin-bottom:20px" aria-labelledby="h-tp"><h2 id="h-tp">Top performers</h2><p class="mute" id="tp-note" style="margin:0 0 6px"></p><div class="scroll"><table><thead><tr><th>#</th><th>Character</th><th>Fantasy position</th><th class="n">Points</th><th>At other slots</th></tr></thead><tbody id="tp"></tbody></table></div></section>
+<section class="panel cmd" style="margin-bottom:20px" aria-labelledby="h-w">
  <h2 id="h-w">Who played where</h2><div class="scroll"><table><thead><tr><th>Team</th><th>Result</th><th>Striker</th><th>Top mid</th><th>Bottom mid</th><th>Defense</th></tr></thead><tbody id="pw"></tbody></table></div>
 </section>
-<section class="panel p2" style="margin-bottom:20px" aria-labelledby="h-p"><h2 id="h-p">Price changes</h2><p class="mute" style="margin:0 0 6px">A character’s price moves 3 coins for each time they are added to or removed from a roster, and drops 1 coin for each week they are on no one’s roster, all starting the following week. Managers who already own a character keep their purchase price until they transfer the character out. The 30 biggest changes are shown.</p><div class="scroll"><table><thead><tr><th>Character</th><th class="n">Base</th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody id="pc"></tbody></table></div></section>
+<section class="panel p2" style="margin-bottom:20px" aria-labelledby="h-p"><h2 id="h-p">Price changes</h2><p class="mute" style="margin:0 0 6px">Compared with last week’s prices. A character’s price moves 3 coins for each manager who adds them, but only when at least 2 managers add them in the same week. The same goes for removals. All changes start the following week. Characters on no one’s roster also drop 1 coin a week, which isn’t listed here. Managers who already own a character aren’t affected until they transfer the character out, and then they get the current price back. The 30 biggest moves are shown.</p><div class="scroll"><table><thead><tr><th>Character</th><th class="n">Last week</th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody id="pc"></tbody></table></div></section>
 <section class="panel p2 cmd" style="margin-top:20px" aria-labelledby="h-sh">
  <h2 id="h-sh">Share and backup</h2>
  <div class="cols">
@@ -148,9 +149,11 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function fresh(){return{coaches:[{name:'My team',lineups:{}}],sel:0,wk:1,games:[],snaps:{},goals:{},goalsOn:false,note:'',hit:4}}
 function load(){try{var s=localStorage.getItem('nc-fantasy-3');S=s?JSON.parse(s):fresh()}catch(e){S=fresh()}}
 function save(){try{if(LEAGUE){var c=S.coaches[S.sel],lu={};Object.keys(c.lineups).forEach(function(w){if(!isLocked(+w))lu[w]=c.lineups[w]});localStorage.setItem('nc-draft',JSON.stringify({name:c.name,lineups:lu}))}else localStorage.setItem('nc-fantasy-3',JSON.stringify(S))}catch(e){}}
-function moves(k){var net={};S.coaches.forEach(function(c){var A=lineupFor(c,k-1),B=lineupFor(c,k),ha={},hb={};
+var THRESH=2;
+function moves(k){var ad={},rm={},net={};S.coaches.forEach(function(c){var A=lineupFor(c,k-1),B=lineupFor(c,k),ha={},hb={};
   Object.keys(A).forEach(function(s){ha[A[s]]=1});Object.keys(B).forEach(function(s){hb[B[s]]=1});
-  Object.keys(hb).forEach(function(x){if(!ha[x])net[x]=(net[x]||0)+1});Object.keys(ha).forEach(function(x){if(!hb[x])net[x]=(net[x]||0)-1})});return net}
+  Object.keys(hb).forEach(function(x){if(!ha[x])ad[x]=(ad[x]||0)+1});Object.keys(ha).forEach(function(x){if(!hb[x])rm[x]=(rm[x]||0)+1})});
+ Object.keys(ad).concat(Object.keys(rm)).forEach(function(x){net[x]=(ad[x]>=THRESH?ad[x]:0)-(rm[x]>=THRESH?rm[x]:0)});return net}
 var DECAY=1;
 function owned(k){var u={};S.coaches.forEach(function(c){var L=lineupFor(c,k);Object.keys(L).forEach(function(s){u[L[s]]=1})});return u}
 function priceTable(w){var P=Object.assign({},PR);for(var k=1;k<w;k++){var m=moves(k),u=owned(k),any=Object.keys(u).length>0;Object.keys(P).forEach(function(x){var d=3*(m[x]||0)-(any&&!u[x]?DECAY:0);if(d)P[x]=Math.min(99,Math.max(1,P[x]+d))})}return P}
@@ -234,21 +237,27 @@ function goalsFor(c,w){var cur=S.snaps[w];if(!cur)return null;var pk=0;Object.ke
  return Math.max(0,(cur[c]||0)-(pk?(S.snaps[pk][c]||0):0))}
 function charWeek(D,id){var p=D.pl[id];if(!p)return null;var o={w:0,l:0,sk:null};Object.keys(p).forEach(function(k){o.w+=p[k].w;o.l+=p[k].l;if(!o.sk)o.sk=p[k].sk});return o}
 function goalsAll(c,w){if(!S.goalsOn||!(S.goals||{})[w])return null;var o=S.goals[w][c]||{},f=0,sh=0;Object.keys(o).forEach(function(p){var v=o[p];if(v&&typeof v==='object'){f+=v.f||0;sh+=v.s||0}});return{f:f,s:sh}}
+function charPoints(D,id,w,k){var q=charWeek(D,id);if(!q)return null;
+ var g=goalsAll(id,w),f=g?g.f:0,sh=g?g.s:0,sr=D.ser[q.sk],gd=sr.gf-sr.ga,p=2*q.w-2*q.l,parts=[q.w+' W, '+q.l+' L'],gds=(gd>0?'+':'')+gd;
+ if(k==='st'){p+=2*(f+sh);parts.push((f+sh)+' goals')}
+ else if(k==='tm'){p+=2*f+sh;parts.push(f+' goals'+(sh?', '+sh+' shared':''))}
+ else if(k==='bm'){p+=f+sh+gd;parts.push((f+sh)+' goals','goal difference '+gds)}
+ else{p+=2*gd;parts.push('goal difference '+gds+' (x2)')}
+ if(g==null&&k!=='df')parts.push('goals not imported yet');
+ return{p:p,why:parts.join(', ')}}
 function weekScore(c,w){var L=lineupFor(c,w),D=weekData(w),out=[],t=0;
  SLOTS.filter(function(s){return s.on}).forEach(function(s){var id=L[s.k],r={l:s.l,id:id,p:null,why:''};
   if(!id)r.why='no player chosen';
   else if(!D.n)r.why='waiting for match results';
-  else{var q=charWeek(D,id);
-   if(!q){r.p=0;r.why='did not play this week'}
-   else{var g=goalsAll(id,w),f=g?g.f:0,sh=g?g.s:0,sr=D.ser[q.sk],gd=sr.gf-sr.ga,p=2*q.w-2*q.l,parts=[q.w+' W, '+q.l+' L'],gds=(gd>0?'+':'')+gd;
-    if(s.k==='st'){p+=2*(f+sh);parts.push((f+sh)+' goals')}
-    else if(s.k==='tm'){p+=2*f+sh;parts.push(f+' goals'+(sh?', '+sh+' shared':''))}
-    else if(s.k==='bm'){p+=f+sh+gd;parts.push((f+sh)+' goals','goal difference '+gds)}
-    else{p+=2*gd;parts.push('goal difference '+gds+' (x2)')}
-    if(g==null&&s.k!=='df')parts.push('goals not imported yet');
-    r.p=p;r.why=parts.join(', ')}}
+  else{var q=charPoints(D,id,w,s.k);if(!q){r.p=0;r.why='did not play this week'}else{r.p=q.p;r.why=q.why}}
   if(r.p!=null)t+=r.p;out.push(r)});
  return{t:t,rows:out,any:D.n>0,x:xfer(c,w)}}
+var SN={st:'Striker',tm:'Top midfield',bm:'Bottom midfield',df:'Defense'};
+function topPerformers(w){var D=weekData(w),rows=[];
+ Object.keys(D.pl).forEach(function(id){var isC=CT.some(function(t){return t[0]===TYPE[id]}),best=null,pts={};
+  (isC?['st']:['tm','bm','df']).forEach(function(k){var q=charPoints(D,id,w,k);if(q){pts[k]=q.p;if(!best||q.p>best.p)best={k:k,p:q.p}}});
+  if(best)rows.push({id:id,best:best,pts:pts})});
+ rows.sort(function(a,b){return b.best.p-a.best.p});return rows}
 function codeText(c){var L=lineupFor(c,S.wk);return 'NCF1|'+c.name+'|'+S.wk+'|'+SLOTS.filter(function(s){return L[s.k]}).map(function(s){return s.k+'='+L[s.k]}).join(',')}
 function importCodes(t){var n=0,issues=[];
  t.split(/\r?\n/).forEach(function(line){line=line.trim();if(!line)return;var m=line.match(/NCF1\|([^|]+)\|(\d+)\|(.+)$/);
@@ -321,8 +330,13 @@ function render(){
  var rs=S.coaches.map(function(x,i){var tot=0,cells=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(w){var r=weekScore(x,w);if(!r.any)return '<td class="n mute">-</td>';tot+=r.t;return '<td class="n">'+r.t+'</td>'});
   var sx=statusFor(x,S.wk);return{i:i,n:x.name,st:sx,cells:cells,tot:tot}}).sort(function(a,b){return b.tot-a.tot});
  document.getElementById('stand').innerHTML=rs.map(function(r){return '<tr'+(r.i===S.sel?' class="me"':'')+'><td>'+esc(r.n)+'</td><td class="'+(r.st==='Valid'?'ok':'bad')+'">'+r.st+'</td>'+r.cells.join('')+'<td class="n"><b>'+r.tot+'</b></td></tr>'}).join('');
- var pcs=Object.keys(PT).filter(function(x){return PT[x]!==PR[x]}).sort(function(a,b){return Math.abs(PT[b]-PR[b])-Math.abs(PT[a]-PR[a])}).slice(0,30);
- document.getElementById('pc').innerHTML=pcs.map(function(x){var d=PT[x]-PR[x];return '<tr><td>'+esc(dn(x))+tl(x)+'</td><td class="n">'+PR[x]+'</td><td class="n">'+PT[x]+'</td><td class="n">'+(d>0?'+':'')+d+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mute">No price changes yet. Prices change after week 1 lineups are set.</td></tr>';
+ var mwk=S.games.reduce(function(m,g){return Math.max(m,g.week)},0),tpr=mwk?topPerformers(mwk).slice(0,15):[];
+ document.getElementById('h-tp').textContent=mwk?'Top performers, week '+mwk:'Top performers';
+ document.getElementById('tp-note').textContent=mwk?'Points each character scored in week '+mwk+', in the slot where they scored the most. A sidekick scores differently in each slot, so the other slots are shown too.'+((!S.goalsOn||!(S.goals||{})[mwk])?' Goals for this week have not been imported yet, so goal points are missing.':''):'No results have been imported yet.';
+ document.getElementById('tp').innerHTML=tpr.map(function(r,i){var oth=Object.keys(r.pts).filter(function(k){return k!==r.best.k}).map(function(k){return SN[k]+' '+r.pts[k]}).join(' \u00b7 ');
+  return '<tr><td>'+(i+1)+'</td><td>'+esc(dn(r.id))+tl(r.id)+'</td><td>'+SN[r.best.k]+'</td><td class="n">'+r.best.p+'</td><td class="mute">'+(oth||'-')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="mute">Nothing to show yet.</td></tr>';
+ var PL=S.wk>1?priceTable(S.wk-1):PT,pcs=Object.keys(PT).filter(function(x){return Math.abs(PT[x]-PL[x])>=2}).sort(function(a,b){return Math.abs(PT[b]-PL[b])-Math.abs(PT[a]-PL[a])}).slice(0,30);
+ document.getElementById('pc').innerHTML=pcs.map(function(x){var d=PT[x]-PL[x];return '<tr><td>'+esc(dn(x))+tl(x)+'</td><td class="n">'+PL[x]+'</td><td class="n">'+PT[x]+'</td><td class="n">'+(d>0?'+':'')+d+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mute">No big price moves this week.</td></tr>';
  document.getElementById('code').value=codeText(c);
  if(LEAGUE){var fu=formUrl(c,true),fr=document.getElementById('sub-form');if(fr.getAttribute('data-u')!==fu){fr.setAttribute('data-u',fu);fr.src=fu}document.getElementById('sub-link').href=formUrl(c,false)}var lf=document.getElementById('lf');if(!LEAGUE&&document.activeElement!==lf)lf.value=leagueFile();
  var sm=document.getElementById('sum'),bk=document.getElementById('bk');sm.value=summaryText();if(document.activeElement!==bk)bk.value=JSON.stringify(S)}

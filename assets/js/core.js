@@ -81,11 +81,16 @@
       });
   }
 
-  /* Promise version for pages that need several sheets at once. */
+  /* Promise version for pages that need several sheets at once. Resolves
+     with FRESH data; the cached copy is only used if the download fails
+     (a promise can't update later, so resolving with the cache first
+     would lock in stale rows). */
   function fetchSheet(url) {
     return new Promise((resolve, reject) => {
-      let done = false;
-      loadSheet(url, (rows, meta) => { if (!meta.cached || !done) { done = true; resolve(rows); } }, reject);
+      let cached = null;
+      loadSheet(url, (rows, meta) => { if (meta.cached) cached = rows; else resolve(rows); },
+        (err) => reject(err))
+        .then(() => resolve(cached)); // fresh text identical to cache, or fetch failed → cached copy
     });
   }
 

@@ -39,7 +39,7 @@ window.NC_CONFIG = {
     {
       title: "Preds",
       description: "This season's preds.",
-      href: "https://docs.google.com/spreadsheets/d/15WUeWBMedBRTRzEkH5KpmkIHa3Wu_UF7SDpRNyJYQFo/edit?usp=drivesdk",
+      href: "https://docs.google.com/spreadsheets/d/1XuGsxg1iDbLvlrVyu04zOQRb904xZqjr6GrpmgZywd4/edit?gid=263201678#gid=263201678",
       updated: "",
     },
     {

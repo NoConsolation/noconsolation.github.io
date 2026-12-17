@@ -121,9 +121,10 @@ window.NC_CONFIG = {
       bracket: null,
       coaches: "teams",
       // "Next Streams" table on the standings tab (sheet rows 28–30). 0-based
-      // rows/cols: A = league name, G = date, H = time. Blank or "TBD" falls back
-      // to the Commissioner page's stream times.
-      streams: { rows: [27, 29], leagueCol: 0, dateCol: 6, timeCol: 7 },
+      // rows/cols: A = league name, C = date, F = time (merged cells export their
+      // value in the first column). Blank or "TBD" falls back to the
+      // Commissioner page's stream times.
+      streams: { rows: [27, 29], leagueCol: 0, dateCol: 2, timeCol: 5 },
     },
 
     6: {

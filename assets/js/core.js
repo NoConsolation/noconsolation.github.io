@@ -410,6 +410,8 @@
   /* ---------------- stream times (Firebase REST, no SDK needed) ---------------- */
   function formatStream(d) {
     if (!d) return "";
+    const tbd = (v) => !String(v || "").trim() || /^tbd$/i.test(String(v).trim());
+    d = { day: tbd(d.day) ? "" : d.day, date: tbd(d.date) ? "" : d.date, time: tbd(d.time) ? "" : d.time };
     let dateStr = "";
     if (d.date) {
       const m = String(d.date).match(/^(\d{4})-(\d{2})-(\d{2})/);
